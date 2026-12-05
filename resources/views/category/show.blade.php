@@ -69,21 +69,29 @@
                 </div>
             </div>
         @else
-            <div class="w-full py-16 md:py-24 bg-[#faf9f6] border-b border-gray-200/80">
-                <div class="text-center px-4 max-w-4xl mx-auto">
-                    <span class="block text-xs font-bold tracking-[0.25em] uppercase mb-4 text-amber-700">The Collection</span>
-                    <h1 class="text-4xl md:text-6xl font-serif text-gray-900 mb-5 tracking-tight">{{ $category->name }}</h1>
-                    @if($category->description)
-                        <p class="text-base md:text-lg font-light text-gray-600 max-w-2xl mx-auto leading-relaxed">
-                            {{ $category->description }}
-                        </p>
-                    @endif
+            <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10">
+                <div class="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-[#f7f2eb] border border-[#e7ddd0]">
+                    <!-- Warm Brownish Background Decoration -->
+                    <div class="absolute -right-20 -top-20 w-72 h-72 bg-[#e5d4bf] rounded-full blur-3xl opacity-60"></div>
+                    <div class="absolute -left-20 -bottom-20 w-72 h-72 bg-[#d7bfa4] rounded-full blur-3xl opacity-55"></div>
+
+                    <div class="relative z-10 bg-[#fffcf8]/45 backdrop-blur-xl px-6 py-12 sm:px-12 sm:py-16 text-center">
+                        <div class="max-w-3xl mx-auto">
+                            <span class="block text-xs font-bold tracking-[0.25em] uppercase mb-4 text-amber-800/80">The Collection</span>
+                            <h1 class="text-4xl md:text-6xl font-serif text-stone-900 mb-5 tracking-tight">{{ $category->name }}</h1>
+                            @if($category->description)
+                                <p class="text-base md:text-lg font-light text-stone-600 max-w-2xl mx-auto leading-relaxed">
+                                    {{ $category->description }}
+                                </p>
+                            @endif
+                        </div>
+                    </div>
                 </div>
-            </div>
+            </section>
         @endif
 
         <!-- PRODUCT GRID -->
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
             
             <!-- Optional Results Count / Filter Bar -->
             <div class="flex justify-between items-center mb-12 border-b border-gray-100 pb-4">
@@ -156,4 +164,6 @@
 
         </div>
     </div>
+
+    <x-footer />
 </x-layouts.app>
