@@ -37,32 +37,30 @@
         <!-- Navbar Spacer -->
         <div class="h-20 md:h-24"></div>
 
-        <!-- HERO SECTION (Light Glass) -->
-        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10">
-            <div class="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gray-50 border border-gray-200">
-                <!-- Background Decoration -->
-                <div class="absolute -right-20 -top-20 w-72 h-72 bg-gray-200 rounded-full blur-3xl opacity-50"></div>
-                <div class="absolute -left-20 -bottom-20 w-72 h-72 bg-gray-300 rounded-full blur-3xl opacity-50"></div>
+        <!-- HERO SECTION (Full Width Light Glass) -->
+        <section class="relative w-full overflow-hidden bg-gray-50 border-y border-gray-200">
+            <!-- Background Decoration -->
+            <div class="absolute -right-20 -top-20 w-80 h-80 bg-gray-200 rounded-full blur-3xl opacity-50"></div>
+            <div class="absolute -left-20 -bottom-20 w-80 h-80 bg-gray-300 rounded-full blur-3xl opacity-50"></div>
 
-                <div class="relative z-10 bg-white/50 backdrop-blur-xl px-6 py-10 sm:px-12 sm:py-16 text-center">
-                    <div class="max-w-3xl mx-auto">
-                        <span class="text-gray-500 font-medium uppercase tracking-[0.3em] text-[10px] sm:text-xs mb-3 block">
-                            The Collection
-                        </span>
-                        <h1 class="text-3xl sm:text-5xl md:text-6xl font-light text-gray-900 tracking-tight mb-4 sm:mb-6">
-                            {{ $categoryTitle }}
-                        </h1>
-                        <p class="text-gray-600 text-sm sm:text-base leading-relaxed font-light max-w-2xl mx-auto mb-7 sm:mb-9">
-                            {{ $categoryDescription }}
-                        </p>
-                        <div class="flex flex-wrap items-center justify-center gap-3">
-                            <a href="#oud-collection" class="inline-block bg-gray-900 hover:bg-gray-800 text-white text-[11px] sm:text-xs font-medium uppercase tracking-widest px-7 py-3 sm:px-8 sm:py-3.5 rounded-full transition shadow-sm">
-                                Lihat Koleksi
-                            </a>
-                            <a href="https://wa.me/6287796715916?text=Halo Joudah Store, Saya ingin bertanya tentang produk Oud Joudah" target="_blank" rel="noopener noreferrer" class="inline-block bg-white hover:bg-gray-50 text-gray-900 border border-gray-300 text-[11px] sm:text-xs font-medium uppercase tracking-widest px-7 py-3 sm:px-8 sm:py-3.5 rounded-full transition">
-                                Hubungi Kami
-                            </a>
-                        </div>
+            <div class="relative z-10 w-full bg-white/50 backdrop-blur-xl px-4 sm:px-6 lg:px-8 py-14 sm:py-20 text-center">
+                <div class="max-w-3xl mx-auto">
+                    <span class="text-gray-500 font-medium uppercase tracking-[0.3em] text-[10px] sm:text-xs mb-3 block">
+                        The Collection
+                    </span>
+                    <h1 class="text-3xl sm:text-5xl md:text-6xl font-light text-gray-900 tracking-tight mb-4 sm:mb-6">
+                        {{ $categoryTitle }}
+                    </h1>
+                    <p class="text-gray-600 text-sm sm:text-base leading-relaxed font-light max-w-2xl mx-auto mb-7 sm:mb-9">
+                        {{ $categoryDescription }}
+                    </p>
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <a href="#oud-collection" class="inline-block bg-gray-900 hover:bg-gray-800 text-white text-[11px] sm:text-xs font-medium uppercase tracking-widest px-7 py-3 sm:px-8 sm:py-3.5 rounded-full transition shadow-sm">
+                            Lihat Koleksi
+                        </a>
+                        <a href="https://wa.me/6287796715916?text=Halo Joudah Store, Saya ingin bertanya tentang produk Oud Joudah" target="_blank" rel="noopener noreferrer" class="inline-block bg-white hover:bg-gray-50 text-gray-900 border border-gray-300 text-[11px] sm:text-xs font-medium uppercase tracking-widest px-7 py-3 sm:px-8 sm:py-3.5 rounded-full transition">
+                            Hubungi Kami
+                        </a>
                     </div>
                 </div>
             </div>

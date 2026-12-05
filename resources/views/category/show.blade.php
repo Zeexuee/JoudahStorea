@@ -69,22 +69,20 @@
                 </div>
             </div>
         @else
-            <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10">
-                <div class="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-[#f7f2eb] border border-[#e7ddd0]">
-                    <!-- Warm Brownish Background Decoration -->
-                    <div class="absolute -right-20 -top-20 w-72 h-72 bg-[#e5d4bf] rounded-full blur-3xl opacity-60"></div>
-                    <div class="absolute -left-20 -bottom-20 w-72 h-72 bg-[#d7bfa4] rounded-full blur-3xl opacity-55"></div>
+            <section class="relative w-full overflow-hidden bg-[#f7f2eb] border-y border-[#e7ddd0]">
+                <!-- Warm Brownish Background Decoration -->
+                <div class="absolute -right-20 -top-20 w-80 h-80 bg-[#e5d4bf] rounded-full blur-3xl opacity-60"></div>
+                <div class="absolute -left-20 -bottom-20 w-80 h-80 bg-[#d7bfa4] rounded-full blur-3xl opacity-55"></div>
 
-                    <div class="relative z-10 bg-[#fffcf8]/45 backdrop-blur-xl px-6 py-12 sm:px-12 sm:py-16 text-center">
-                        <div class="max-w-3xl mx-auto">
-                            <span class="block text-xs font-bold tracking-[0.25em] uppercase mb-4 text-amber-800/80">The Collection</span>
-                            <h1 class="text-4xl md:text-6xl font-serif text-stone-900 mb-5 tracking-tight">{{ $category->name }}</h1>
-                            @if($category->description)
-                                <p class="text-base md:text-lg font-light text-stone-600 max-w-2xl mx-auto leading-relaxed">
-                                    {{ $category->description }}
-                                </p>
-                            @endif
-                        </div>
+                <div class="relative z-10 w-full bg-[#fffcf8]/45 backdrop-blur-xl px-4 sm:px-6 lg:px-8 py-16 md:py-24 text-center">
+                    <div class="max-w-3xl mx-auto">
+                        <span class="block text-xs font-bold tracking-[0.25em] uppercase mb-4 text-amber-800/80">The Collection</span>
+                        <h1 class="text-4xl md:text-6xl font-serif text-stone-900 mb-5 tracking-tight">{{ $category->name }}</h1>
+                        @if($category->description)
+                            <p class="text-base md:text-lg font-light text-stone-600 max-w-2xl mx-auto leading-relaxed">
+                                {{ $category->description }}
+                            </p>
+                        @endif
                     </div>
                 </div>
             </section>
