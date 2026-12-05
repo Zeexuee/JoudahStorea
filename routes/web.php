@@ -218,53 +218,6 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/orders/{order}/cancel', [AdminOrderController::class, 'cancelOrder'])->name('orders.cancel');
 
 });
-// Test routes (remove in production)
-Route::middleware(['auth', 'admin'])->prefix('test')->group(function () {
-    Route::get('/auto-update/{orderId}', [\App\Http\Controllers\TestAutoUpdateController::class, 'testPaymentAutoUpdate'])->name('test.auto-update');
-    Route::get('/check-status/{orderId}', [\App\Http\Controllers\TestAutoUpdateController::class, 'checkStatus'])->name('test.check-status');
-    Route::get('/logs', [\App\Http\Controllers\TestAutoUpdateController::class, 'testLogs'])->name('test.logs');
-});
-
-Route::get('/test/rajaongkir', function () {
-    $service = new \App\Services\RajaongkirService();
-    
-    try {
-        $provinces = $service->getProvinces();
-        return response()->json([
-            'status' => 'success',
-            'message' => 'Rajaongkir API is working!',
-            'provinces_count' => count($provinces),
-            'sample_provinces' => array_slice($provinces, 0, 5, true),
-        ]);
-    } catch (\Exception $e) {
-        return response()->json([
-            'status' => 'error',
-            'message' => $e->getMessage(),
-            'error' => class_basename($e),
-        ], 500);
-    }
-});
-
-Route::get('/test/cities/{provinceId}', function ($provinceId) {
-    $service = new \App\Services\RajaongkirService();
-    
-    try {
-        $cities = $service->getCitiesByProvince($provinceId);
-        dd([
-            'province_id' => $provinceId,
-            'success' => true,
-            'cities_count' => count($cities),
-            'sample_cities' => array_slice($cities, 0, 5, true),
-            'raw_response' => http_build_query(['province_id' => $provinceId]),
-        ]);
-    } catch (\Exception $e) {
-        return response()->json([
-            'status' => 'error',
-            'message' => $e->getMessage(),
-            'error' => class_basename($e),
-        ], 500);
-    }
-});
 
 Route::view('/privacy-policy', 'privacy-policy')->name('privacy-policy');
 Route::view('/shipping-policy', 'shipping-policy')->name('shipping-policy');

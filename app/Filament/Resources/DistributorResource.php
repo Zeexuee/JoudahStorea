@@ -7,13 +7,11 @@ use App\Models\Distributor;
 use Filament\Forms;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 use Filament\Resources\Resource;
 use Filament\Tables;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -58,9 +56,6 @@ class DistributorResource extends Resource
                     ->numeric()
                     ->required()
                     ->placeholder('106.8669'),
-                Toggle::make('featured')
-                    ->label('Tampilkan sebagai Mitra Utama (Featured)')
-                    ->default(false),
             ])->columns(2),
         ]);
     }
@@ -83,10 +78,6 @@ class DistributorResource extends Resource
                     ->sortable(),
                 TextColumn::make('phone')
                     ->label('Telepon'),
-                IconColumn::make('featured')
-                    ->label('Featured')
-                    ->boolean()
-                    ->sortable(),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()

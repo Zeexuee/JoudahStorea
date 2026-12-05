@@ -85,11 +85,30 @@
                             @endif
                             @php
                                 $imagePath = $product->images[0] ?? null;
-                                $src = $imagePath
-                                    ? (Str::startsWith($imagePath, 'images/') ? asset($imagePath) : asset('storage/' . $imagePath))
-                                    : asset('images/placeholder.png');
+                                $hasProductImage = false;
+                                $src = null;
+
+                                if ($imagePath) {
+                                    if (\Illuminate\Support\Str::startsWith($imagePath, ['http://', 'https://'])) {
+                                        $hasProductImage = true;
+                                        $src = $imagePath;
+                                    } elseif (\Illuminate\Support\Str::startsWith($imagePath, 'images/') && file_exists(public_path($imagePath))) {
+                                        $hasProductImage = true;
+                                        $src = asset($imagePath);
+                                    } elseif (\Illuminate\Support\Facades\Storage::disk('public')->exists($imagePath)) {
+                                        $hasProductImage = true;
+                                        $src = asset('storage/' . $imagePath);
+                                    }
+                                }
                             @endphp
-                            <img src="{{ $src }}" alt="{{ $product->name }}" class="w-full h-full object-cover object-center transform group-hover:scale-105 transition duration-700 ease-out grayscale-[0.3] group-hover:grayscale-0">
+                            @if($hasProductImage)
+                                <img src="{{ $src }}" alt="{{ $product->name }}" class="w-full h-full object-cover object-center transform group-hover:scale-105 transition duration-700 ease-out grayscale-[0.3] group-hover:grayscale-0">
+                            @else
+                                <div class="w-full h-full bg-[#faf9f6] flex flex-col items-center justify-center text-center p-4 sm:p-6">
+                                    <span class="text-[9px] sm:text-[10px] uppercase tracking-[0.25em] text-gray-400 mb-1.5">Oud Series</span>
+                                    <span class="font-light text-sm sm:text-lg text-gray-700 leading-snug">{{ $product->name }}</span>
+                                </div>
+                            @endif
 
                             <!-- Glassmorphism Overlay on Hover -->
                             <div class="hidden sm:flex absolute inset-0 bg-white/0 group-hover:bg-white/10 backdrop-blur-[2px] transition-all duration-500 items-center justify-center opacity-0 group-hover:opacity-100">
