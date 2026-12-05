@@ -50,21 +50,6 @@
         .distributor-card.hidden-by-filter {
             display: none !important;
         }
-
-        .province-pill.is-active {
-            background-color: #111827;
-            color: #ffffff;
-            border-color: #111827;
-        }
-
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
     </style>
 
     <div class="bg-[#faf9f6] min-h-screen">
@@ -131,26 +116,43 @@
         <!-- SEARCH, FILTER & DIRECTORY -->
         <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
             <!-- Unified Search & Province Filter Bar -->
-            <div class="bg-white rounded-2xl border border-gray-200/80 shadow-xs p-4 sm:p-5 mb-8 space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
-                    <div class="relative flex-1 max-w-xl">
-                        <input
-                            id="distributor-search"
-                            type="text"
-                            placeholder="Cari nama toko, kota, provinsi, atau alamat..."
-                            class="w-full rounded-full border border-gray-200 bg-gray-50/70 focus:bg-white pl-4 pr-16 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100 transition"
-                        >
-                        <button
-                            type="button"
-                            id="clear-search-btn"
-                            class="hidden absolute right-4 top-1/2 -translate-y-1/2 text-xs font-medium text-gray-500 hover:text-gray-900 cursor-pointer"
-                            aria-label="Hapus pencarian"
-                        >
-                            Hapus
-                        </button>
+            <div class="bg-white rounded-2xl border border-gray-200/80 shadow-xs p-4 sm:p-5 mb-8">
+                <div class="flex flex-col lg:flex-row lg:items-center gap-3 justify-between">
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-1">
+                        <div class="relative flex-1 max-w-xl">
+                            <input
+                                id="distributor-search"
+                                type="text"
+                                placeholder="Cari nama toko, kota, provinsi, atau alamat..."
+                                class="w-full rounded-full border border-gray-200 bg-gray-50/70 focus:bg-white pl-4 pr-16 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100 transition"
+                            >
+                            <button
+                                type="button"
+                                id="clear-search-btn"
+                                class="hidden absolute right-4 top-1/2 -translate-y-1/2 text-xs font-medium text-gray-500 hover:text-gray-900 cursor-pointer"
+                                aria-label="Hapus pencarian"
+                            >
+                                Hapus
+                            </button>
+                        </div>
+
+                        @if($provinces->isNotEmpty())
+                            <div class="w-full sm:w-64 shrink-0">
+                                <select
+                                    id="province-filter"
+                                    aria-label="Filter provinsi"
+                                    class="w-full rounded-full border border-gray-200 bg-gray-50/70 focus:bg-white px-4 py-2.5 text-sm text-gray-900 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100 transition cursor-pointer"
+                                >
+                                    <option value="">Semua Provinsi</option>
+                                    @foreach($provinces as $province)
+                                        <option value="{{ strtolower($province) }}">{{ $province }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        @endif
                     </div>
 
-                    <div class="flex items-center justify-between sm:justify-end gap-4 text-sm">
+                    <div class="flex items-center justify-between lg:justify-end gap-4 text-sm shrink-0">
                         <span class="text-gray-500">
                             Menampilkan <strong id="visible-count" class="text-gray-900 font-semibold">{{ $allLocations->count() }}</strong> dari {{ $allLocations->count() }} mitra
                         </span>
@@ -163,27 +165,6 @@
                         </button>
                     </div>
                 </div>
-
-                @if($provinces->isNotEmpty())
-                    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1">
-                        <button
-                            type="button"
-                            data-province-filter=""
-                            class="province-pill is-active shrink-0 px-3.5 py-1.5 rounded-full border border-gray-200 text-xs font-medium text-gray-700 hover:border-gray-900 transition cursor-pointer"
-                        >
-                            Semua Provinsi
-                        </button>
-                        @foreach($provinces as $province)
-                            <button
-                                type="button"
-                                data-province-filter="{{ strtolower($province) }}"
-                                class="province-pill shrink-0 px-3.5 py-1.5 rounded-full border border-gray-200 text-xs font-medium text-gray-700 hover:border-gray-900 transition cursor-pointer"
-                            >
-                                {{ $province }}
-                            </button>
-                        @endforeach
-                    </div>
-                @endif
             </div>
 
             <!-- Store Cards Grid -->
@@ -379,7 +360,7 @@
                 const resetMapBtn = document.getElementById('reset-map-btn');
                 const visibleCountEl = document.getElementById('visible-count');
                 const emptyStateEl = document.getElementById('empty-search-state');
-                const provincePills = Array.from(document.querySelectorAll('[data-province-filter]'));
+                const provinceSelect = document.getElementById('province-filter');
                 const mapSection = document.getElementById('map-section');
 
                 let activeProvince = '';
@@ -443,18 +424,19 @@
 
                     if (visibleMarkers.length > 0 && (term.length > 0 || activeProvince !== '')) {
                         fitAllMarkers(visibleMarkers);
+                    } else if (term.length === 0 && activeProvince === '') {
+                        fitAllMarkers();
                     }
                 }
 
                 function resetAllFilters() {
                     if (searchInput) searchInput.value = '';
                     activeProvince = '';
-                    provincePills.forEach((pill) => {
-                        pill.classList.toggle('is-active', pill.dataset.provinceFilter === '');
-                    });
+                    if (provinceSelect) {
+                        provinceSelect.value = '';
+                    }
                     cards.forEach((card) => card.classList.remove('is-active'));
                     applyFilters();
-                    fitAllMarkers();
                     map.closePopup();
                 }
 
@@ -473,13 +455,12 @@
                     });
                 });
 
-                provincePills.forEach((pill) => {
-                    pill.addEventListener('click', function () {
-                        activeProvince = this.dataset.provinceFilter;
-                        provincePills.forEach((item) => item.classList.toggle('is-active', item === this));
+                if (provinceSelect) {
+                    provinceSelect.addEventListener('change', function () {
+                        activeProvince = this.value;
                         applyFilters();
                     });
-                });
+                }
 
                 if (searchInput) {
                     searchInput.addEventListener('input', applyFilters);
