@@ -65,7 +65,7 @@
                     Temukan toko partner, kontak, dan lokasi terdekat.
                 </h1>
                 <p class="text-gray-600 text-lg leading-relaxed">
-                    Jelajahi persebaran toko mitra resmi Joudah Store melalui peta interaktif, hubungi langsung via
+                    Jelajahi toko mitra Joudah Store melalui peta dibawah ini, dapat dihubungi langsung via
                     WhatsApp, atau buka rute menuju lokasi toko.
                 </p>
             </div>
@@ -305,12 +305,12 @@
                     const marker = L.marker([location.lat, location.lng], { icon: markerIcon }).addTo(map);
                     const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${location.lat},${location.lng}`;
                     marker.bindPopup(`
-                                <div style="min-width: 180px;">
-                                    <strong style="font-size: 13px; color: #111827;">${location.name}</strong>
-                                    <div style="font-size: 12px; color: #6b7280; margin-top: 2px;">${location.city}, ${location.province}</div>
-                                    <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" style="display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 600; color: #b45309; text-decoration: none;">Buka di Google Maps &rarr;</a>
-                                </div>
-                            `);
+                                    <div style="min-width: 180px;">
+                                        <strong style="font-size: 13px; color: #111827;">${location.name}</strong>
+                                        <div style="font-size: 12px; color: #6b7280; margin-top: 2px;">${location.city}, ${location.province}</div>
+                                        <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" style="display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 600; color: #b45309; text-decoration: none;">Buka di Google Maps &rarr;</a>
+                                    </div>
+                                `);
                     marker.locationIndex = index;
                     marker.locationLat = location.lat;
                     marker.locationLng = location.lng;
