@@ -610,6 +610,26 @@
 
             // Add to Cart functionality
             const productId = {{ $product->id }};
+            const gaProductItem = @json(app(\App\Services\GoogleAnalyticsService::class)->formatProductItem($product));
+            window.JoudahAnalytics?.track('view_item', {
+                currency: 'IDR',
+                value: gaProductItem.price,
+                items: [gaProductItem]
+            });
+
+            function trackAddToCart(quantity, useBeacon = false) {
+                const itemPayload = Object.assign({}, gaProductItem, { quantity: quantity });
+                const eventPayload = {
+                    currency: 'IDR',
+                    value: itemPayload.price * quantity,
+                    items: [itemPayload]
+                };
+                if (useBeacon) {
+                    eventPayload.transport_type = 'beacon';
+                }
+                window.JoudahAnalytics?.track('add_to_cart', eventPayload);
+            }
+
             const addToCartButtons = document.querySelectorAll('button[title="Add to Cart"]');
             
             addToCartButtons.forEach(button => {
@@ -651,6 +671,8 @@
                         if (typeof window.updateCartCount !== 'undefined') {
                             window.updateCartCount(data.cartCount);
                         }
+
+                        trackAddToCart(selectedQuantity);
 
                         // Show success message
                         showToast(`${data.productName} (${selectedQuantity} {{ $product->is_per_gram ? 'gram' : 'pcs' }}) ditambahkan ke keranjang!`);
@@ -703,6 +725,8 @@
                         if (typeof window.updateCartCount !== 'undefined') {
                             window.updateCartCount(data.cartCount);
                         }
+
+                        trackAddToCart(selectedQuantity, true);
 
                         // Redirect directly to checkout
                         window.location.href = '/checkout';

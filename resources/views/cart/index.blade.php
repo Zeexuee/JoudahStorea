@@ -131,6 +131,9 @@
                 <!-- Cart Management Script -->
                 <script>
                     document.addEventListener('DOMContentLoaded', function() {
+                        const gaCartPayload = @json(app(\App\Services\GoogleAnalyticsService::class)->buildCartPayload($cartItems, $subtotal));
+                        window.JoudahAnalytics?.track('view_cart', gaCartPayload);
+
                         // Decrease quantity
                         document.querySelectorAll('.decrease-qty').forEach(btn => {
                             btn.addEventListener('click', async (e) => {
@@ -179,6 +182,15 @@
                                         });
 
                                         if (response.ok) {
+                                            const removedItem = (gaCartPayload.items || []).find(item => String(item.item_id) === String(productId));
+                                            if (removedItem) {
+                                                window.JoudahAnalytics?.track('remove_from_cart', {
+                                                    currency: 'IDR',
+                                                    value: removedItem.price * removedItem.quantity,
+                                                    transport_type: 'beacon',
+                                                    items: [removedItem]
+                                                });
+                                            }
                                             location.reload();
                                         }
                                     } catch (error) {

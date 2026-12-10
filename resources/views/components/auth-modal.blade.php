@@ -311,6 +311,11 @@ document.addEventListener('DOMContentLoaded', function() {
             const data = await response.json();
 
             if (data.success) {
+                window.JoudahAnalytics?.track('login', {
+                    method: 'email',
+                    transport_type: 'beacon'
+                });
+
                 // Close modal
                 closeAuth();
 
@@ -389,6 +394,11 @@ document.addEventListener('DOMContentLoaded', function() {
             const data = await response.json();
 
             if (data.success) {
+                window.JoudahAnalytics?.track('sign_up', {
+                    method: 'email',
+                    transport_type: 'beacon'
+                });
+
                 // Close modal
                 closeAuth();
 

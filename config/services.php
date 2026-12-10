@@ -42,4 +42,11 @@ return [
         'admin_phone' => env('FONTE_ADMIN_PHONE'),
     ],
 
+    'google_analytics' => [
+        'enabled' => filter_var(env('GOOGLE_ANALYTICS_ENABLED', true), FILTER_VALIDATE_BOOLEAN),
+        'measurement_id' => env('GOOGLE_ANALYTICS_ID'),
+        'debug_mode' => filter_var(env('GOOGLE_ANALYTICS_DEBUG', false), FILTER_VALIDATE_BOOLEAN),
+        'track_local' => filter_var(env('GOOGLE_ANALYTICS_TRACK_LOCAL', false), FILTER_VALIDATE_BOOLEAN),
+    ],
+
 ];

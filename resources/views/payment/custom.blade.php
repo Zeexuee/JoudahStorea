@@ -252,6 +252,7 @@
 document.addEventListener('DOMContentLoaded', function() {
     const paymentMethod = '{{ $payment->payment_method }}';
     const paymentId = '{{ $payment->id }}';
+    const gaPurchasePayload = @json(app(\App\Services\GoogleAnalyticsService::class)->buildPurchasePayload($order));
     const selectedStore = '{{ $payment->metadata['selected_store'] ?? '' }}';
     const directMethods = ['qris', 'gopay', 'shopeepay', 'bank_transfer', 'cstore'];
     const useDirectFlow = directMethods.includes(paymentMethod);
@@ -334,6 +335,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 const snapCallbacks = {
                     onSuccess: function(result) {
                         console.log('Payment success:', result);
+                        window.JoudahAnalytics?.trackPurchaseOnce(Object.assign({ transport_type: 'beacon' }, gaPurchasePayload));
                         alert('Pembayaran berhasil!');
                         window.location.href = '{{ route("orders.show", $order->id) }}';
                     },
@@ -592,6 +594,7 @@ document.addEventListener('DOMContentLoaded', function() {
             .then(data => {
                 if (data.status === 'completed' || data.status === 'paid') {
                     clearInterval(statusCheckInterval);
+                    window.JoudahAnalytics?.trackPurchaseOnce(Object.assign({ transport_type: 'beacon' }, gaPurchasePayload));
                     alert('Pembayaran berhasil dikonfirmasi!');
                     window.location.href = '{{ route("orders.show", $order->id) }}';
                 }

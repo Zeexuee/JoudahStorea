@@ -538,6 +538,13 @@
 @endsection
 
 @push('scripts')
+@if($order->payment && $order->payment->isPaid())
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    window.JoudahAnalytics?.trackPurchaseOnce(@json(app(\App\Services\GoogleAnalyticsService::class)->buildPurchasePayload($order)));
+});
+</script>
+@endif
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const ratingInputs = Array.from(document.querySelectorAll('input[name="rating"]'));

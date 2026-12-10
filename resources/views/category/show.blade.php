@@ -164,4 +164,14 @@
     </div>
 
     <x-footer />
+
+    @if($category->products->isNotEmpty())
+        @push('scripts')
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    window.JoudahAnalytics?.track('view_item_list', @json(app(\App\Services\GoogleAnalyticsService::class)->buildViewItemListPayload($category->products, $category->name, $category->slug)));
+                });
+            </script>
+        @endpush
+    @endif
 </x-layouts.app>

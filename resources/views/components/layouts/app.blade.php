@@ -30,6 +30,9 @@
 
     <!-- Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    @include('partials.google-analytics')
+    @stack('head')
 </head>
 <body class="font-sans antialiased">
     <div class="min-h-screen bg-white">

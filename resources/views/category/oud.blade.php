@@ -212,6 +212,10 @@
     @push('scripts')
         <script>
             document.addEventListener('DOMContentLoaded', function () {
+                @if($products->isNotEmpty())
+                window.JoudahAnalytics?.track('view_item_list', @json(app(\App\Services\GoogleAnalyticsService::class)->buildViewItemListPayload($products, $categoryTitle, $category->slug)));
+                @endif
+
                 const sortSelect = document.getElementById('oud-sort');
                 const grid = document.getElementById('oud-product-grid');
 

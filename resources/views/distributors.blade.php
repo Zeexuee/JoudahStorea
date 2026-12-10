@@ -443,6 +443,21 @@
                 document.querySelectorAll('[data-target-lat]').forEach((button) => {
                     button.addEventListener('click', function () {
                         focusLocation(this.dataset.targetLat, this.dataset.targetLng, this.dataset.targetIndex, true);
+                        const card = this.closest('[data-location-card]');
+                        window.JoudahAnalytics?.track('select_content', {
+                            content_type: 'distributor_map_focus',
+                            item_id: card?.dataset.name || this.dataset.targetIndex || 'distributor'
+                        });
+                    });
+                });
+
+                document.querySelectorAll('a[href*="google.com/maps"]').forEach((link) => {
+                    link.addEventListener('click', function () {
+                        const card = this.closest('[data-location-card]');
+                        window.JoudahAnalytics?.track('select_content', {
+                            content_type: 'distributor_maps',
+                            item_id: card?.dataset.name || 'distributor'
+                        });
                     });
                 });
 

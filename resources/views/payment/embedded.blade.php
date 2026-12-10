@@ -147,6 +147,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const paymentSuccess = document.getElementById('paymentSuccess');
     const paymentInfo = document.getElementById('paymentInfo');
     const orderId = '{{ $order->id }}';
+    const gaPurchasePayload = @json(app(\App\Services\GoogleAnalyticsService::class)->buildPurchasePayload($order));
 
     // Wait for Snap.js to load
     waitForSnap(function() {
@@ -199,6 +200,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function handlePaymentSuccess(result) {
         console.log('Payment successful:', result);
+        if (result && result.payment_type) {
+            gaPurchasePayload.payment_type = result.payment_type;
+        }
+        window.JoudahAnalytics?.trackPurchaseOnce(Object.assign({ transport_type: 'beacon' }, gaPurchasePayload));
         
         // Hide payment form
         snapContainer.classList.add('hidden');

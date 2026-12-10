@@ -322,6 +322,9 @@ document.addEventListener('DOMContentLoaded', function() {
     const paymentMethodInputs = document.querySelectorAll('input[name="payment_method"]');
     const bankSelectionWrapper = document.getElementById('bankSelectionWrapper');
     const bankSelection = document.getElementById('bankSelection');
+    const gaCheckoutPayload = @json(app(\App\Services\GoogleAnalyticsService::class)->buildCartPayload($cartItems, $subtotal));
+
+    window.JoudahAnalytics?.track('begin_checkout', gaCheckoutPayload);
 
     console.log('[OK] Checkout script loaded successfully');
     console.log('Province select element:', provinceSelect);
@@ -445,6 +448,12 @@ document.addEventListener('DOMContentLoaded', function() {
                         document.getElementById('estimated_days').value = Number.isFinite(estimatedDays) && estimatedDays > 0 ? estimatedDays : '';
                         updateTotal();
                         submitBtn.disabled = false;
+                        window.JoudahAnalytics?.track('add_shipping_info', {
+                            currency: 'IDR',
+                            value: (gaCheckoutPayload.value || 0) + (parseInt(cost.cost, 10) || 0),
+                            shipping_tier: `${cost.courier_code} - ${cost.courier_name}`,
+                            items: gaCheckoutPayload.items || []
+                        });
                     });
 
                     const div = document.createElement('div');
@@ -554,6 +563,17 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         // Form akan submit secara normal ke checkout.process route
+        const shippingCostVal = parseInt(document.getElementById('shipping_cost')?.value || '0', 10) || 0;
+        const subtotalVal = {{ (int) $subtotal }};
+        const adminFeeVal = 3000;
+        const gatewayFeeVal = subtotalVal < 1000000 ? 5000 : Math.round(subtotalVal * 0.025);
+        window.JoudahAnalytics?.track('add_payment_info', {
+            currency: 'IDR',
+            value: subtotalVal + shippingCostVal + adminFeeVal + gatewayFeeVal,
+            payment_type: selectedPaymentMethod || 'midtrans',
+            transport_type: 'beacon',
+            items: gaCheckoutPayload.items || []
+        });
         console.log('Form submitted - processing checkout...');
     });
 
