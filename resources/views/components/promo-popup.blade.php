@@ -49,47 +49,47 @@
     >
         <div
             id="promo-popup-card"
-            class="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl overflow-hidden border border-white/20 transform scale-95 transition-transform duration-300"
+            class="relative flex flex-col w-fit max-w-[92vw] sm:max-w-lg rounded-2xl shadow-2xl overflow-hidden {{ $hasFooterBlock ? 'bg-white' : 'bg-transparent' }} transform scale-95 transition-transform duration-300"
         >
-            <!-- Floating Close Button -->
-            <button
-                type="button"
-                id="promo-popup-close"
-                aria-label="Tutup brosur promosi"
-                class="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-gray-900 shadow-lg flex items-center justify-center transition hover:scale-105 cursor-pointer"
-            >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                </svg>
-            </button>
+            <!-- Brochure Image (Full-Bleed, Shrink-Wrapped to Image Aspect Ratio) -->
+            <div class="relative">
+                <!-- Close Button directly over top-right of the brochure image -->
+                <button
+                    type="button"
+                    id="promo-popup-close"
+                    aria-label="Tutup brosur promosi"
+                    class="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-black/55 hover:bg-black/80 text-white border border-white/25 backdrop-blur-md shadow-lg flex items-center justify-center transition hover:scale-105 cursor-pointer"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
 
-            <!-- Brochure Image -->
-            <div class="relative bg-stone-100 flex items-center justify-center">
                 @if($isWholeImageClickable)
                     <a
                         href="{{ $promoPopup->link_url }}"
                         @if($isExternalUrl) target="_blank" rel="noopener noreferrer" @endif
                         data-promo-cta
-                        class="block w-full focus:outline-none"
+                        class="block focus:outline-none"
                     >
                         <img
                             src="{{ $promoPopup->image_url }}"
                             alt="{{ $promoPopup->title }}"
-                            class="w-full max-h-[78vh] object-contain mx-auto"
+                            class="block w-auto h-auto max-w-[90vw] sm:max-w-lg {{ $hasFooterBlock ? 'max-h-[70vh]' : 'max-h-[84vh]' }}"
                         >
                     </a>
                 @else
                     <img
                         src="{{ $promoPopup->image_url }}"
                         alt="{{ $promoPopup->title }}"
-                        class="w-full max-h-[72vh] object-contain mx-auto"
+                        class="block w-auto h-auto max-w-[90vw] sm:max-w-lg {{ $hasFooterBlock ? 'max-h-[70vh]' : 'max-h-[84vh]' }}"
                     >
                 @endif
             </div>
 
-            <!-- Optional Text & CTA Panel -->
+            <!-- Optional Text & CTA Panel (wraps cleanly to exact image width) -->
             @if($hasFooterBlock)
-                <div class="p-5 sm:p-6 bg-white border-t border-gray-100 text-center">
+                <div class="w-0 min-w-full p-5 sm:p-6 bg-white border-t border-gray-100 text-center">
                     @if($promoPopup->show_text_content)
                         <h3 id="promo-popup-title" class="text-xl font-serif text-gray-900 mb-1.5">
                             {{ $promoPopup->title }}

@@ -89,6 +89,16 @@ class PromoPopupTest extends TestCase
         $distributorsRestricted = $this->get('/distributors');
         $distributorsRestricted->assertStatus(200);
         $distributorsRestricted->assertDontSee('id="promo-popup-modal"', false);
+
+        // Full-image mode (no footer block) renders transparent shrink-wrapped card
+        $primary->update([
+            'show_text_content' => false,
+            'cta_text' => null,
+        ]);
+        $fullImageHome = $this->get('/');
+        $fullImageHome->assertStatus(200);
+        $fullImageHome->assertSee('w-fit', false);
+        $fullImageHome->assertSee('bg-transparent', false);
     }
 
     public function test_promo_popup_cleans_up_replaced_and_deleted_images(): void
