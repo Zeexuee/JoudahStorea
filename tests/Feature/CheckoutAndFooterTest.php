@@ -42,6 +42,48 @@ class CheckoutAndFooterTest extends TestCase
         $this->assertContains('Jakarta Selatan', $cities);
     }
 
+    public function test_zone_shipping_rates_vary_by_destination_and_weight(): void
+    {
+        config(['rajaongkir.api_key' => null]);
+
+        $service = new RajaongkirService();
+
+        $findJneRegCost = function (array $costs): int {
+            $match = collect($costs)->first(fn ($c) => $c['courier_code'] === 'JNE' && ($c['service'] ?? '') === 'REG');
+            return (int) ($match['cost'] ?? 0);
+        };
+
+        $jakartaCost = $findJneRegCost($service->getShippingCosts(1571, 1000)); // DKI Jakarta
+        $bogorCost = $findJneRegCost($service->getShippingCosts(2102, 1000));   // Bodetabek
+        $bandungCost = $findJneRegCost($service->getShippingCosts(2101, 1000)); // Jawa Barat
+        $surabayaCost = $findJneRegCost($service->getShippingCosts(1856, 1000));// Jawa Timur
+        $medanCost = $findJneRegCost($service->getShippingCosts(1201, 1000));   // Sumatera Utara
+        $papuaCost = $findJneRegCost($service->getShippingCosts(9101, 1000));   // Papua
+
+        $this->assertSame(10000, $jakartaCost);
+        $this->assertSame(11000, $bogorCost);
+        $this->assertSame(14000, $bandungCost);
+        $this->assertSame(20000, $surabayaCost);
+        $this->assertSame(32000, $medanCost);
+        $this->assertSame(68000, $papuaCost);
+
+        $bandung2KgCost = $findJneRegCost($service->getShippingCosts(2101, 2000));
+        $this->assertGreaterThan($bandungCost, $bandung2KgCost);
+    }
+
+    public function test_product_shipping_weight_handles_pcs_and_per_gram_products(): void
+    {
+        $regularDefault = new Product(['price_unit' => 'pcs']);
+        $this->assertSame(1000, $regularDefault->calculateShippingWeight(2));
+
+        $regularCustom = new Product(['price_unit' => 'pcs', 'weight' => 350]);
+        $this->assertSame(700, $regularCustom->calculateShippingWeight(2));
+
+        $oudPerGram = new Product(['price_unit' => 'gram']);
+        $this->assertSame(205, $oudPerGram->calculateShippingWeight(5));
+        $this->assertSame(1700, $oudPerGram->calculateShippingWeight(1500));
+    }
+
     public function test_checkout_payment_and_product_detail_views_include_footer_and_checkout_city_autoload(): void
     {
         $category = new Category([

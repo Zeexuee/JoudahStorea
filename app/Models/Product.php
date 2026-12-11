@@ -18,6 +18,7 @@ class Product extends Model
         'discount_percent' => 'integer',
         'discount_starts_at' => 'datetime',
         'discount_ends_at' => 'datetime',
+        'weight' => 'integer',
     ];
 
     protected $appends = ['main_image'];
@@ -97,6 +98,24 @@ class Product extends Model
     public function getUnitLabelAttribute(): string
     {
         return $this->is_per_gram ? 'gram' : 'pcs';
+    }
+
+    /**
+     * Calculate total shipping weight in grams for a given cart/order quantity.
+     */
+    public function calculateShippingWeight(int $quantity): int
+    {
+        $qty = max(1, $quantity);
+
+        if ($this->is_per_gram) {
+            $packagingGrams = (int) ($this->weight ?: 200);
+
+            return $packagingGrams + $qty;
+        }
+
+        $unitGrams = (int) ($this->weight ?: 500);
+
+        return $unitGrams * $qty;
     }
 
     protected function isDiscountActive(): bool

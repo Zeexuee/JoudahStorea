@@ -133,10 +133,7 @@ class CheckoutController extends Controller
                 ->get();
 
             // Calculate total weight
-            $weight = $cartItems->sum(function ($item) {
-                // Default 500g per item if weight not specified
-                return ($item->product->weight ?? 500) * $item->quantity;
-            });
+            $weight = $this->calculateCartWeight($cartItems);
 
             $costs = $this->rajaongkir->getShippingCosts(
                 $validated['city_id'],
@@ -249,9 +246,7 @@ class CheckoutController extends Controller
             }
 
             // Create shipping record
-            $weight = $cartItems->sum(function ($item) {
-                return ($item->product->weight ?? 500) * $item->quantity;
-            });
+            $weight = $this->calculateCartWeight($cartItems);
 
             Shipping::create([
                 'order_id' => $order->id,
@@ -370,6 +365,20 @@ class CheckoutController extends Controller
         }
 
         return $items;
+    }
+
+    /**
+     * Calculate total cart weight in grams using per-product weight rules.
+     */
+    private function calculateCartWeight($cartItems): int
+    {
+        return (int) $cartItems->sum(function ($item) {
+            if (!$item->product) {
+                return 500 * max(1, (int) $item->quantity);
+            }
+
+            return $item->product->calculateShippingWeight((int) $item->quantity);
+        });
     }
 
     /**

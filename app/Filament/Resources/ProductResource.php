@@ -67,6 +67,13 @@ class ProductResource extends Resource
                         ->default('pcs')
                         ->required()
                         ->helperText('Pilih "Per Gram" untuk produk ber-kategori Oud.'),
+                    TextInput::make('weight')
+                        ->label('Berat Pengiriman (gram)')
+                        ->numeric()
+                        ->minValue(1)
+                        ->suffix('gram')
+                        ->placeholder('500')
+                        ->helperText('Untuk produk per pcs: berat per pcs (default 500g). Untuk per gram: berat kemasan (default 200g).'),
                 ])->columns(2),
 
                 Section::make('Media')->schema([
