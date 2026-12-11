@@ -4,42 +4,80 @@
 <div class="min-h-screen bg-gray-50 py-8">
     <div class="max-w-7xl mx-auto px-4">
         <!-- Header -->
-        <div class="mb-8">
-            <h1 class="text-3xl font-bold text-gray-900 mb-2">Dashboard Admin</h1>
-            <p class="text-gray-600">Ringkasan semua pesanan dan pembayaran</p>
+        <div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900 mb-2">Dashboard Admin</h1>
+                <p class="text-gray-600">Ringkasan semua pesanan, pembayaran, dan pengguna</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+                <a href="{{ route('admin.users.index') }}" class="inline-flex items-center gap-2 rounded-lg bg-white border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50/40 px-4 py-2.5 text-sm font-semibold text-gray-800 shadow-xs transition">
+                    <i class="fa-solid fa-users text-indigo-600"></i>
+                    Lihat Semua User
+                </a>
+                <a href="{{ route('filament.admin.resources.products.index') }}" class="inline-flex items-center gap-2 rounded-lg bg-amber-600 hover:bg-amber-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                    Ke Panel Produk &amp; Konten
+                </a>
+            </div>
         </div>
 
         <!-- Stats Grid -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <!-- Total Orders -->
-            <div class="bg-white rounded-lg shadow p-6">
-                <div>
-                    <p class="text-gray-600 text-sm font-medium">Total Pesanan</p>
-                    <p class="text-3xl font-bold text-gray-900 mt-2">{{ $stats['total_orders'] }}</p>
+            <a href="{{ route('admin.orders.index') }}" class="block bg-white rounded-lg shadow p-6 border border-transparent hover:border-amber-300 hover:shadow-md transition group">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm font-medium">Total Pesanan</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-2">{{ $stats['total_orders'] }}</p>
+                    </div>
+                    <span class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                        <i class="fa-solid fa-shopping-bag"></i>
+                    </span>
                 </div>
-            </div>
+                <p class="mt-4 text-xs font-semibold text-amber-600 group-hover:translate-x-0.5 transition">
+                    Lihat Semua Pesanan →
+                </p>
+            </a>
 
             <!-- Delivered -->
             <div class="bg-white rounded-lg shadow p-6">
-                <div>
-                    <p class="text-gray-600 text-sm font-medium">Pesanan Terkirim</p>
-                    <p class="text-3xl font-bold text-green-600 mt-2">{{ $stats['delivered_orders'] }}</p>
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm font-medium">Pesanan Terkirim</p>
+                        <p class="text-3xl font-bold text-green-600 mt-2">{{ $stats['delivered_orders'] }}</p>
+                    </div>
+                    <span class="w-10 h-10 rounded-lg bg-green-50 text-green-600 flex items-center justify-center">
+                        <i class="fa-solid fa-check-circle"></i>
+                    </span>
                 </div>
             </div>
 
-            <!-- Total Users -->
-            <div class="bg-white rounded-lg shadow p-6">
-                <div>
-                    <p class="text-gray-600 text-sm font-medium">Total User</p>
-                    <p class="text-3xl font-bold text-indigo-600 mt-2">{{ $stats['total_users'] }}</p>
+            <!-- Total Users (Clickable to All Users) -->
+            <a href="{{ route('admin.users.index') }}" class="block bg-white rounded-lg shadow p-6 border border-transparent hover:border-indigo-300 hover:shadow-md transition group">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm font-medium">Total User</p>
+                        <p class="text-3xl font-bold text-indigo-600 mt-2">{{ $stats['total_users'] }}</p>
+                    </div>
+                    <span class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                        <i class="fa-solid fa-users"></i>
+                    </span>
                 </div>
-            </div>
+                <p class="mt-4 text-xs font-semibold text-indigo-600 group-hover:translate-x-0.5 transition">
+                    Lihat Semua User →
+                </p>
+            </a>
 
             <!-- Total Revenue -->
             <div class="bg-white rounded-lg shadow p-6">
-                <div>
-                    <p class="text-gray-600 text-sm font-medium">Total Pendapatan</p>
-                    <p class="text-2xl font-bold text-blue-600 mt-2">Rp{{ number_format($stats['total_revenue'], 0, ',', '.') }}</p>
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm font-medium">Total Pendapatan</p>
+                        <p class="text-2xl font-bold text-blue-600 mt-2">Rp{{ number_format($stats['total_revenue'], 0, ',', '.') }}</p>
+                    </div>
+                    <span class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+                        <i class="fa-solid fa-wallet"></i>
+                    </span>
                 </div>
             </div>
         </div>
