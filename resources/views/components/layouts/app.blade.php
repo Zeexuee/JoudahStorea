@@ -46,6 +46,7 @@
         </main>
     </div>
     <x-auth-modal />
+    <x-promo-popup />
     @stack('scripts')
 </body>
 </html>
