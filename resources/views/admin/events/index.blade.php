@@ -5,7 +5,7 @@
     <div class="flex justify-between items-center mb-6">
         <h1 class="text-2xl font-bold text-gray-800">Manajemen Event</h1>
         <a href="{{ route('admin.events.create') }}" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition">
-            <i class="fa-solid fa-plus mr-2"></i>Tambah Event
+            Tambah Event
         </a>
     </div>
 
@@ -34,8 +34,8 @@
                             @if($event->image)
                                 <img src="{{ asset('storage/' . $event->image) }}" class="h-12 w-12 object-cover rounded" alt="{{ $event->title }}">
                             @else
-                                <div class="h-12 w-12 bg-gray-100 flex items-center justify-center rounded text-gray-400">
-                                    <i class="fa-regular fa-image"></i>
+                                <div class="h-12 w-12 bg-gray-100 flex items-center justify-center rounded text-gray-400 text-xs">
+                                    No Img
                                 </div>
                             @endif
                         </td>
@@ -54,14 +54,14 @@
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                             <div class="flex gap-2">
-                                <a href="{{ route('admin.events.edit', $event) }}" class="text-amber-600 hover:text-amber-900 bg-amber-50 p-2 rounded">
-                                    <i class="fa-solid fa-edit"></i>
+                                <a href="{{ route('admin.events.edit', $event) }}" class="text-amber-700 hover:text-amber-900 bg-amber-50 hover:bg-amber-100 px-2.5 py-1 rounded text-xs font-medium">
+                                    Edit
                                 </a>
                                 <form action="{{ route('admin.events.destroy', $event) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus event ini?');">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="text-red-600 hover:text-red-900 bg-red-50 p-2 rounded">
-                                        <i class="fa-solid fa-trash"></i>
+                                    <button type="submit" class="text-red-700 hover:text-red-900 bg-red-50 hover:bg-red-100 px-2.5 py-1 rounded text-xs font-medium cursor-pointer">
+                                        Hapus
                                     </button>
                                 </form>
                             </div>

@@ -8,7 +8,7 @@
             <p class="text-gray-600">Pantau status order, pembayaran, dan pengiriman.</p>
         </div>
 
-        <div class="bg-white rounded-lg shadow mb-6">
+        <div class="bg-white rounded-lg shadow-xs border border-gray-200 mb-6">
             <div class="p-6">
                 <form action="{{ route('admin.orders.index') }}" method="GET" class="grid grid-cols-1 md:grid-cols-5 gap-4">
                     <div>
@@ -17,7 +17,7 @@
                         </label>
                         <input type="text" name="search" id="search"
                             value="{{ request('search') }}"
-                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                            class="w-full px-4 py-2 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
                             placeholder="No. pesanan atau nama pelanggan">
                     </div>
 
@@ -26,7 +26,7 @@
                             Status Pesanan
                         </label>
                         <select name="status" id="status" 
-                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent">
+                            class="w-full px-4 py-2 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent">
                             <option value="">Semua Status</option>
                             @foreach($statuses as $key => $label)
                                 <option value="{{ $key }}" {{ request('status') === $key ? 'selected' : '' }}>
@@ -41,7 +41,7 @@
                             Status Pembayaran
                         </label>
                         <select name="payment_status" id="payment_status"
-                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent">
+                            class="w-full px-4 py-2 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent">
                             <option value="">Semua Pembayaran</option>
                             @foreach($paymentStatuses as $key => $label)
                                 <option value="{{ $key }}" {{ request('payment_status') === $key ? 'selected' : '' }}>
@@ -56,7 +56,7 @@
                             Status Pengiriman
                         </label>
                         <select name="shipping_status" id="shipping_status"
-                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent">
+                            class="w-full px-4 py-2 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent">
                             <option value="">Semua Pengiriman</option>
                             @foreach($shippingStatuses as $key => $label)
                                 <option value="{{ $key }}" {{ request('shipping_status') === $key ? 'selected' : '' }}>
@@ -67,10 +67,10 @@
                     </div>
 
                     <div class="flex items-end gap-2">
-                        <button type="submit" class="flex-1 bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg font-medium transition">
+                        <button type="submit" class="flex-1 bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg font-medium transition cursor-pointer">
                             Filter
                         </button>
-                        <a href="{{ route('admin.orders.index') }}" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-900 px-4 py-2 rounded-lg font-medium transition text-center">
+                        <a href="{{ route('admin.orders.index') }}" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-900 px-4 py-2 rounded-lg font-medium transition text-center">
                             Reset
                         </a>
                     </div>
@@ -78,11 +78,11 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-lg shadow overflow-hidden">
+        <div class="bg-white rounded-lg shadow-xs border border-gray-200 overflow-hidden">
             @if($orders->count())
                 <div class="overflow-x-auto">
                     <table class="w-full">
-                        <thead class="bg-gray-100 border-b border-gray-300">
+                        <thead class="bg-gray-50 border-b border-gray-200">
                             <tr>
                                 <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Order</th>
                                 <th class="px-6 py-3 text-left text-sm font-semibold text-gray-900">Pelanggan</th>
@@ -113,48 +113,24 @@
                                     <td class="px-6 py-4 font-semibold text-gray-900">
                                         Rp{{ number_format($order->total_price, 0, ',', '.') }}
                                     </td>
-                                    <td class="px-6 py-4">
-                                        @php
-                                            $colors = [
-                                                'pending' => 'bg-yellow-100 text-yellow-800',
-                                                'processing' => 'bg-blue-100 text-blue-800',
-                                                'shipped' => 'bg-purple-100 text-purple-800',
-                                                'delivered' => 'bg-green-100 text-green-800',
-                                                'cancelled' => 'bg-red-100 text-red-800',
-                                            ];
-                                        @endphp
-                                        <span class="px-3 py-1 rounded-full text-sm font-medium {{ $colors[$order->status] ?? 'bg-gray-100 text-gray-800' }}">
-                                            {{ $statuses[$order->status] ?? $order->status }}
-                                        </span>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <x-admin.status-badge type="order" :status="$order->status" :label="$statuses[$order->status] ?? $order->status" size="sm" />
                                     </td>
-                                    <td class="px-6 py-4">
+                                    <td class="px-6 py-4 whitespace-nowrap">
                                         @if($order->payment)
-                                            @php
-                                                $paymentColors = [
-                                                    'pending' => 'bg-yellow-100 text-yellow-800',
-                                                    'processing' => 'bg-blue-100 text-blue-800',
-                                                    'completed' => 'bg-green-100 text-green-800',
-                                                    'failed' => 'bg-red-100 text-red-800',
-                                                    'expired' => 'bg-orange-100 text-orange-800',
-                                                    'cancelled' => 'bg-red-100 text-red-800',
-                                                    'refunded' => 'bg-gray-100 text-gray-800',
-                                                ];
-                                            @endphp
-                                            <span class="px-3 py-1 rounded-full text-sm font-medium {{ $paymentColors[$order->payment->status] ?? 'bg-gray-100 text-gray-800' }}">
-                                                {{ $order->payment->status_label }}
-                                            </span>
+                                            <x-admin.status-badge type="payment" :status="$order->payment->status" :label="$order->payment->status_label" size="sm" />
                                         @else
                                             <span class="text-gray-500 text-sm">-</span>
                                         @endif
                                     </td>
-                                    <td class="px-6 py-4">
+                                    <td class="px-6 py-4 whitespace-nowrap">
                                         @if($order->shipping)
-                                            <span class="text-sm text-gray-600">{{ $order->shipping->status_label }}</span>
+                                            <x-admin.status-badge type="shipping" :status="$order->shipping->status" :label="$order->shipping->status_label" size="sm" />
                                         @else
                                             <span class="text-gray-500 text-sm">Belum dibuat</span>
                                         @endif
                                     </td>
-                                    <td class="px-6 py-4 text-center">
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
                                         <a href="{{ route('admin.orders.show', $order) }}" 
                                             class="text-amber-600 hover:text-amber-700 font-medium">
                                             Lihat Detail

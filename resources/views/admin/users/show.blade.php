@@ -5,14 +5,14 @@
     <div class="max-w-7xl mx-auto px-4 space-y-6">
         <div>
             <a href="{{ route('admin.users.index') }}" class="text-sm font-medium text-amber-600 hover:text-amber-700 inline-flex items-center gap-2 mb-2">
-                <i class="fa-solid fa-arrow-left"></i> Kembali ke Daftar User
+                ← Kembali ke Daftar User
             </a>
             <div class="flex flex-wrap items-center gap-3">
                 <h1 class="text-3xl font-bold text-gray-900">{{ $user->name }}</h1>
                 @if($user->is_admin)
-                    <span class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Admin</span>
+                    <span class="inline-flex items-center whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold border border-amber-200 bg-amber-100 text-amber-800">Admin</span>
                 @else
-                    <span class="px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700">Pelanggan</span>
+                    <span class="inline-flex items-center whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold border border-gray-200 bg-gray-100 text-gray-700">Pelanggan</span>
                 @endif
             </div>
             <p class="text-sm text-gray-500 mt-1">
@@ -46,11 +46,11 @@
                         <p class="text-xs text-gray-500">Email</p>
                         <p class="font-medium text-gray-900 break-all">{{ $user->email }}</p>
                         @if($user->email_verified_at)
-                            <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-green-100 text-green-800">
+                            <span class="inline-flex items-center whitespace-nowrap mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium border border-green-200 bg-green-100 text-green-800">
                                 Terverifikasi ({{ $user->email_verified_at->format('d M Y') }})
                             </span>
                         @else
-                            <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-yellow-100 text-yellow-800">
+                            <span class="inline-flex items-center whitespace-nowrap mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium border border-yellow-200 bg-yellow-100 text-yellow-800">
                                 Belum Verifikasi
                             </span>
                         @endif
@@ -60,7 +60,7 @@
                         <p class="text-xs text-gray-500">Nomor Telepon</p>
                         <p class="font-medium text-gray-900">{{ $user->phone ?: '-' }}</p>
                         @if($user->phone_verified_at)
-                            <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-green-100 text-green-800">
+                            <span class="inline-flex items-center whitespace-nowrap mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium border border-green-200 bg-green-100 text-green-800">
                                 WhatsApp Terverifikasi
                             </span>
                         @endif
@@ -111,12 +111,10 @@
                                     <td class="px-6 py-4 text-right font-semibold text-sm text-gray-900">
                                         Rp{{ number_format($order->total_price, 0, ',', '.') }}
                                     </td>
-                                    <td class="px-6 py-4">
-                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                                            {{ $order->status_label }}
-                                        </span>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <x-admin.status-badge type="order" :status="$order->status" :label="$order->status_label" size="sm" />
                                     </td>
-                                    <td class="px-6 py-4 text-center">
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
                                         <a href="{{ route('admin.orders.show', $order) }}" class="text-amber-600 hover:text-amber-700 font-semibold text-sm">
                                             Lihat
                                         </a>

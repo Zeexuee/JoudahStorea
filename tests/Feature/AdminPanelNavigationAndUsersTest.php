@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Order;
+use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -123,5 +124,57 @@ class AdminPanelNavigationAndUsersTest extends TestCase
         $detailResponse->assertSee('Ahmad Customer');
         $detailResponse->assertSee('ORD-USER-1001');
         $detailResponse->assertSee(route('admin.orders.show', $order), false);
+    }
+
+    public function test_purchase_admin_panel_renders_without_icons_and_keeps_badges_unbroken(): void
+    {
+        $admin = User::factory()->create(['is_admin' => 1]);
+        $customer = User::factory()->create(['is_admin' => 0]);
+
+        $order = Order::create([
+            'user_id' => $customer->id,
+            'order_number' => 'ORD-BADGE-9001',
+            'status' => 'pending',
+            'total_price' => 275000,
+            'shipping_name' => 'Siti Pelanggan',
+            'shipping_phone' => '081234567890',
+            'shipping_address' => 'Jl. Kebon Jeruk No. 9',
+            'shipping_city' => 'Jakarta Barat',
+            'shipping_province' => 'DKI Jakarta',
+            'shipping_postal_code' => '11530',
+        ]);
+
+        Payment::create([
+            'order_id' => $order->id,
+            'amount' => 275000,
+            'currency' => 'IDR',
+            'payment_gateway' => 'doku',
+            'status' => 'pending',
+            'reference_number' => 'PAY-BADGE-9001',
+        ]);
+
+        $routes = [
+            '/admin/dashboard',
+            '/admin/orders',
+            "/admin/orders/{$order->id}",
+            '/admin/users',
+            "/admin/users/{$customer->id}",
+        ];
+
+        foreach ($routes as $uri) {
+            $response = $this->actingAs($admin)->get($uri);
+            $response->assertStatus(200);
+            $response->assertDontSee('font-awesome', false);
+            $response->assertDontSee('fa-solid', false);
+            $response->assertDontSee('fa-regular', false);
+            $response->assertDontSee('<i class=', false);
+        }
+
+        // Verify pending badges do not split across wrapped lines and use shared non-wrapping badge classes
+        foreach (['/admin/dashboard', '/admin/orders', "/admin/orders/{$order->id}", "/admin/users/{$customer->id}"] as $badgeUri) {
+            $page = $this->actingAs($admin)->get($badgeUri);
+            $page->assertSee('inline-flex items-center justify-center whitespace-nowrap rounded-full', false);
+            $page->assertSee('Menunggu Pembayaran');
+        }
     }
 }

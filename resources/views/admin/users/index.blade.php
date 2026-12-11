@@ -6,7 +6,7 @@
         <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
                 <a href="{{ route('admin.dashboard') }}" class="text-sm font-medium text-amber-600 hover:text-amber-700 inline-flex items-center gap-2 mb-2">
-                    <i class="fa-solid fa-arrow-left"></i> Kembali ke Dashboard
+                    ← Kembali ke Dashboard
                 </a>
                 <h1 class="text-3xl font-bold text-gray-900">Daftar Semua User</h1>
                 <p class="text-gray-600 mt-1">Lihat akun pelanggan terdaftar, status verifikasi, dan ringkasan transaksinya.</p>
@@ -100,7 +100,7 @@
                                     <div class="flex items-center gap-2">
                                         <span class="font-semibold text-gray-900">{{ $user->name }}</span>
                                         @if($user->is_admin)
-                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">
+                                            <span class="inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-[11px] font-semibold border border-amber-200 bg-amber-100 text-amber-800">
                                                 Admin
                                             </span>
                                         @endif
@@ -119,11 +119,11 @@
                                 </td>
                                 <td class="px-6 py-4">
                                     @if($user->email_verified_at)
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                        <span class="inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-medium border border-green-200 bg-green-100 text-green-800">
                                             Email Terverifikasi
                                         </span>
                                     @else
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                        <span class="inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-medium border border-yellow-200 bg-yellow-100 text-yellow-800">
                                             Belum Verifikasi
                                         </span>
                                     @endif

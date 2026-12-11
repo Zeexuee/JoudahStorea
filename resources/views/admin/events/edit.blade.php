@@ -3,8 +3,8 @@
 @section('content')
 <div class="p-6 max-w-4xl mx-auto">
     <div class="flex items-center gap-4 mb-6">
-        <a href="{{ route('admin.events.index') }}" class="text-gray-500 hover:text-gray-700">
-            <i class="fa-solid fa-arrow-left"></i>
+        <a href="{{ route('admin.events.index') }}" class="text-sm font-medium text-gray-600 hover:text-gray-900">
+            ← Kembali
         </a>
         <h1 class="text-2xl font-bold text-gray-800">Edit Event</h1>
     </div>

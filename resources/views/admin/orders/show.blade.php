@@ -14,13 +14,13 @@
                         Dipesan pada {{ $order->created_at->format('d M Y H:i') }}
                     </p>
                 </div>
-                <div class="flex gap-3">
+                <div class="flex flex-wrap gap-3">
                     @if(in_array($order->status, ['pending', 'processing']))
-                        <button onclick="document.getElementById('cancelModal').showModal()" class="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-lg font-medium transition">
+                        <button type="button" onclick="document.getElementById('cancelModal').showModal()" class="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded-lg font-medium transition cursor-pointer">
                             Batalkan Pesanan
                         </button>
                     @endif
-                    <a href="{{ route('admin.orders.index') }}" class="bg-gray-300 hover:bg-gray-400 text-gray-900 px-6 py-2 rounded-lg font-medium transition">
+                    <a href="{{ route('admin.orders.index') }}" class="bg-white hover:bg-gray-50 border border-gray-300 text-gray-800 px-5 py-2 rounded-lg font-medium transition">
                         ← Kembali
                     </a>
                 </div>
@@ -33,16 +33,22 @@
             </div>
         @endif
 
+        @if(session('error'))
+            <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg mb-6">
+                {{ session('error') }}
+            </div>
+        @endif
+
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <!-- Main Content -->
             <div class="lg:col-span-2 space-y-6">
                 <!-- Order Status -->
-                <div class="bg-white rounded-lg shadow p-6">
+                <div class="bg-white rounded-lg shadow-xs border border-gray-200 p-6">
                     <h2 class="text-lg font-bold text-gray-900 mb-4">Status Pesanan</h2>
                     @if($order->payment?->status === 'completed')
-                        <div class="bg-gray-100 rounded-lg p-4">
+                        <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
                             <p class="text-gray-600 text-sm mb-2">Status Pesanan Saat Ini</p>
-                            <p class="font-bold text-gray-900 text-lg">{{ $statuses[$order->status] ?? $order->status }}</p>
+                            <x-admin.status-badge type="order" :status="$order->status" :label="$statuses[$order->status] ?? $order->status" size="lg" />
                         </div>
                     @else
                         <form action="{{ route('admin.orders.updateStatus', $order) }}" method="POST">
@@ -53,7 +59,7 @@
                                         Ubah Status
                                     </label>
                                     <select name="status" id="status" required 
-                                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent">
+                                        class="w-full px-4 py-2 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent">
                                         @foreach($statuses as $key => $label)
                                             <option value="{{ $key }}" {{ $order->status === $key ? 'selected' : '' }}>
                                                 {{ $label }}
@@ -61,7 +67,7 @@
                                         @endforeach
                                     </select>
                                 </div>
-                                <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white px-6 py-2 rounded-lg font-medium transition">
+                                <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white px-6 py-2 rounded-lg font-medium transition cursor-pointer">
                                     Perbarui
                                 </button>
                             </div>
@@ -70,43 +76,21 @@
                 </div>
 
                 <!-- Payment Status -->
-                <div class="bg-white rounded-lg shadow p-6">
+                <div class="bg-white rounded-lg shadow-xs border border-gray-200 p-6">
                     <h2 class="text-lg font-bold text-gray-900 mb-4">Status Pembayaran</h2>
 
                     @if($order->payment)
                         <div class="space-y-4">
                             <!-- Payment Status Badge -->
-                            <div class="bg-gray-50 rounded-lg p-4">
+                            <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
                                 <p class="text-gray-600 text-sm mb-2">Status Pembayaran Saat Ini</p>
                                 <div class="flex items-center gap-2">
-                                    @php
-                                        $statusColors = [
-                                            'pending' => 'bg-yellow-100 text-yellow-800',
-                                            'processing' => 'bg-blue-100 text-blue-800',
-                                            'completed' => 'bg-green-100 text-green-800',
-                                            'failed' => 'bg-red-100 text-red-800',
-                                            'cancelled' => 'bg-red-100 text-red-800',
-                                            'expired' => 'bg-gray-100 text-gray-800',
-                                            'refunded' => 'bg-orange-100 text-orange-800',
-                                        ];
-                                        $icons = [
-                                            'pending' => '⏳',
-                                            'processing' => '🔄',
-                                            'completed' => '✓',
-                                            'failed' => '✗',
-                                            'cancelled' => '✗',
-                                            'expired' => '⏱',
-                                            'refunded' => '↩️',
-                                        ];
-                                    @endphp
-                                    <span class="px-4 py-2 rounded-full font-semibold text-lg {{ $statusColors[$order->payment->status] ?? 'bg-gray-100' }}">
-                                        {{ $icons[$order->payment->status] ?? '' }} {{ $paymentStatuses[$order->payment->status] ?? $order->payment->status }}
-                                    </span>
+                                    <x-admin.status-badge type="payment" :status="$order->payment->status" :label="$paymentStatuses[$order->payment->status] ?? $order->payment->status" size="lg" />
                                 </div>
                             </div>
 
                             <!-- Payment Details -->
-                            <div class="grid grid-cols-2 gap-4 text-sm bg-gray-50 p-4 rounded-lg">
+                            <div class="grid grid-cols-2 gap-4 text-sm bg-gray-50 border border-gray-200 p-4 rounded-lg">
                                 <div>
                                     <p class="text-gray-600">Gateway</p>
                                     <p class="font-medium text-gray-900">{{ $order->payment->payment_gateway ?? '-' }}</p>
@@ -127,26 +111,26 @@
 
                         </div>
                     @else
-                        <div class="bg-gray-50 rounded-lg p-4 text-gray-600">
-                            <p>📋 Belum ada data pembayaran untuk order ini.</p>
+                        <div class="bg-gray-50 border border-gray-200 rounded-lg p-4 text-gray-600">
+                            <p>Belum ada data pembayaran untuk order ini.</p>
                         </div>
                     @endif
                 </div>
 
                 <!-- Shipping Status -->
-                <div class="bg-white rounded-lg shadow p-6">
+                <div class="bg-white rounded-lg shadow-xs border border-gray-200 p-6">
                     <h2 class="text-lg font-bold text-gray-900 mb-4">Pengiriman</h2>
 
                     @if($order->shipping)
-                        <div class="bg-gray-50 rounded-lg p-4 mb-4">
+                        <div class="bg-gray-50 border border-gray-200 rounded-lg p-4 mb-4">
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                                 <div>
                                     <p class="text-gray-600">Kurir</p>
                                     <p class="font-medium text-gray-900">{{ $order->shipping->courier_name ?? $order->shipping->courier ?? '-' }}</p>
                                 </div>
                                 <div>
-                                    <p class="text-gray-600">Status</p>
-                                    <p class="font-medium text-gray-900">{{ $shippingStatuses[$order->shipping->status] ?? $order->shipping->status }}</p>
+                                    <p class="text-gray-600 mb-1">Status</p>
+                                    <x-admin.status-badge type="shipping" :status="$order->shipping->status" :label="$shippingStatuses[$order->shipping->status] ?? $order->shipping->status" size="sm" />
                                 </div>
                                 <div class="md:col-span-2">
                                     <p class="text-gray-600">Nomor Resi</p>
@@ -155,20 +139,20 @@
                             </div>
                         </div>
 
-                        <div class="flex gap-2 mb-4">
-                            <button type="button" id="shippingEditToggleButton" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg font-medium transition" onclick="toggleShippingEditForm()">
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <button type="button" id="shippingEditToggleButton" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg font-medium transition cursor-pointer" onclick="toggleShippingEditForm()">
                                 Edit Data Pengiriman
                             </button>
                             @if($order->status !== 'delivered' && !empty(trim($order->shipping->tracking_number, '- ')))
                                 <form method="POST" action="{{ route('admin.orders.confirmDelivered', $order) }}" onsubmit="return confirm('Konfirmasi pesanan sudah diterima?')">
                                     @csrf
-                                    <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition">
+                                    <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition cursor-pointer">
                                         Konfirmasi Diterima (Admin)
                                     </button>
                                 </form>
                                 <form method="POST" action="{{ route('admin.orders.sendDeliveryReminder', $order) }}" onsubmit="return confirm('Kirim ulang pengingat WA/email ke user?')">
                                     @csrf
-                                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition">
+                                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition cursor-pointer">
                                         Kirim Reminder WA
                                     </button>
                                 </form>
@@ -236,7 +220,7 @@
                 </div>
 
                 <!-- Items -->
-                <div class="bg-white rounded-lg shadow p-6">
+                <div class="bg-white rounded-lg shadow-xs border border-gray-200 p-6">
                     <h2 class="text-lg font-bold text-gray-900 mb-4">Item Pesanan</h2>
                     <div class="space-y-4">
                         @foreach($order->items as $item)
@@ -272,7 +256,7 @@
             <!-- Sidebar -->
             <div class="space-y-6">
                 <!-- Customer Info -->
-                <div class="bg-white rounded-lg shadow p-6">
+                <div class="bg-white rounded-lg shadow-xs border border-gray-200 p-6">
                     <h2 class="text-lg font-bold text-gray-900 mb-4">Informasi Pelanggan</h2>
                     <div class="space-y-3">
                         <div>
@@ -291,7 +275,7 @@
                 </div>
 
                 <!-- Shipping Address -->
-                <div class="bg-white rounded-lg shadow p-6">
+                <div class="bg-white rounded-lg shadow-xs border border-gray-200 p-6">
                     <h2 class="text-lg font-bold text-gray-900 mb-4">Alamat Pengiriman</h2>
                     <div class="space-y-2 text-sm">
                         <p class="font-medium text-gray-900">{{ $order->shipping_name }}</p>
@@ -303,7 +287,7 @@
                 </div>
 
                 <!-- Price Summary -->
-                <div class="bg-white rounded-lg shadow p-6">
+                <div class="bg-white rounded-lg shadow-xs border border-gray-200 p-6">
                     <h2 class="text-lg font-bold text-gray-900 mb-4">Ringkasan Harga</h2>
                     <div class="space-y-3">
                         <div class="flex justify-between text-sm">
@@ -328,7 +312,7 @@
                 </div>
 
                 <!-- Order Timeline -->
-                <div class="bg-white rounded-lg shadow p-6">
+                <div class="bg-white rounded-lg shadow-xs border border-gray-200 p-6">
                     <h2 class="text-lg font-bold text-gray-900 mb-4">Timeline</h2>
                     <div class="space-y-4">
                         <div class="flex gap-3">
@@ -364,8 +348,8 @@
 </div>
 
 <!-- Modal: Cancel Order -->
-<dialog id="cancelModal" class="rounded-lg shadow-xl max-w-md w-full">
-    <div class="p-6">
+<dialog id="cancelModal" class="m-auto rounded-lg shadow-xl border border-gray-200 max-w-md w-full p-0 backdrop:bg-black/50">
+    <div class="p-6 bg-white rounded-lg">
         <h2 class="text-xl font-bold text-gray-900 mb-4">Batalkan Pesanan</h2>
         
         <form action="{{ route('admin.orders.cancel', $order) }}" method="POST">
@@ -383,7 +367,7 @@
                     required
                     minlength="5"
                     maxlength="500"
-                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent resize-none"
+                    class="w-full px-4 py-2 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent resize-none"
                 ></textarea>
                 <p class="text-xs text-gray-500 mt-2">Minimal 5 karakter, maksimal 500 karakter</p>
                 @error('cancel_reason')
@@ -393,8 +377,8 @@
 
             <div class="bg-red-50 border border-red-200 rounded-lg p-3 mb-6">
                 <p class="text-sm text-red-800">
-                    <strong>⚠️ PERHATIAN:</strong><br>
-                    • Pesanan akan diatakan dengan status "Dibatalkan"<br>
+                    <strong>PERHATIAN:</strong><br>
+                    • Pesanan akan ditandai dengan status "Dibatalkan"<br>
                     • Pembayaran akan dikembalikan ke customer<br>
                     • Aksi ini tidak dapat dibatalkan
                 </p>
@@ -404,15 +388,15 @@
                 <button 
                     type="button"
                     onclick="document.getElementById('cancelModal').close()"
-                    class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-900 px-4 py-2 rounded-lg font-medium transition"
+                    class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-900 px-4 py-2 rounded-lg font-medium transition cursor-pointer"
                 >
                     Batal
                 </button>
                 <button 
                     type="submit"
-                    class="flex-1 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-medium transition"
+                    class="flex-1 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-medium transition cursor-pointer"
                 >
-                    🗑️ Batalkan Pesanan
+                    Batalkan Pesanan
                 </button>
             </div>
         </form>
