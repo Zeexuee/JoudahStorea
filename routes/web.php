@@ -23,9 +23,20 @@ $categorySlugMap = [
 ];
 
 Route::get('/', function () {
-    $categories = \App\Models\Category::with(['products' => function($query) {
-        $query->limit(6); // Limit products per category for the homepage
-    }])->get()->keyBy('slug');
+    $banners = \Illuminate\Support\Facades\Schema::hasTable('home_banners')
+        ? \App\Models\HomeBanner::activeSchedule()->ordered()->get()
+        : collect();
+
+    $categories = \App\Models\Category::query()
+        ->where('is_active', true)
+        ->with(['products' => function ($query) {
+            $query->orderByDesc('is_featured')->latest();
+        }])
+        ->get()
+        ->each(function ($category) {
+            $category->setRelation('products', $category->products->take(6));
+        })
+        ->keyBy('slug');
     
     $videos = \App\Models\HomeVideo::where('is_active', true)
         ->orderBy('sort_order')
@@ -37,6 +48,7 @@ Route::get('/', function () {
         ->get();
     
     return view('welcome', [
+        'banners' => $banners,
         'categories' => $categories,
         'videos' => $videos,
         'events' => $events,

@@ -236,6 +236,8 @@
     </div>
 </div>
 
+<x-footer />
+
 <script>
 function checkPaymentStatus() {
     const btn = event.target;

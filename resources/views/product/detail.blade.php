@@ -1,5 +1,5 @@
 <x-layouts.app title="{{ $product->name }} - {{ $product->category->name }}'s" description="{{ $product->description }}">
-    <div class="bg-white min-h-screen pt-24 pb-32 lg:pb-0">
+    <div class="bg-white min-h-screen pt-24 pb-8 lg:pb-0">
         
         <style>
             .scrollbar-hide::-webkit-scrollbar { display: none; }
@@ -403,6 +403,10 @@
                 </div>
             </div>
         </div>
+    </div>
+
+    <div class="pb-24 lg:pb-0">
+        <x-footer />
     </div>
 
     <!-- Sticky Action Button (Mobile Only) -->

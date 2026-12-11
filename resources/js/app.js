@@ -29,48 +29,119 @@ document.addEventListener('DOMContentLoaded', () => {
         }, "-=0.8");
     }
 
-    // Carousel Animation setup function
-    const setupCarousel = (selector) => {
-        const slides = document.querySelectorAll(selector);
-        if (slides.length > 0) {
+    // Hero Carousel Animation & Controls
+    const heroCarousel = document.querySelector('[data-hero-carousel]');
+    if (heroCarousel) {
+        const desktopSlides = Array.from(heroCarousel.querySelectorAll('.hero-slide-desktop'));
+        const mobileSlides = Array.from(heroCarousel.querySelectorAll('.hero-slide-mobile'));
+        const captions = Array.from(heroCarousel.querySelectorAll('[data-hero-caption]'));
+        const dots = Array.from(heroCarousel.querySelectorAll('[data-hero-dot]'));
+        const prevBtn = heroCarousel.querySelector('[data-hero-prev]');
+        const nextBtn = heroCarousel.querySelector('[data-hero-next]');
+        const totalSlides = Math.max(desktopSlides.length, mobileSlides.length);
+
+        if (totalSlides > 0) {
             let currentSlide = 0;
-            const totalSlides = slides.length;
-            const slideDuration = 5; // Seconds per slide
+            let autoTimer = null;
+            const slideDurationMs = 5000;
 
-            const nextSlide = () => {
-                const next = (currentSlide + 1) % totalSlides;
+            // Subtle continuous zoom for the first slides
+            [desktopSlides[0], mobileSlides[0]].filter(Boolean).forEach((slide) => {
+                gsap.fromTo(slide,
+                    { scale: 1.08 },
+                    { scale: 1, duration: 10, ease: 'none', repeat: -1, yoyo: true }
+                );
+            });
 
-                // Fade out current
-                gsap.to(slides[currentSlide], {
-                    duration: 1.5,
-                    opacity: 0,
-                    ease: 'power2.inOut'
+            const syncCaptionsAndDots = (targetIndex) => {
+                captions.forEach((caption, idx) => {
+                    const isActive = idx === targetIndex;
+                    caption.classList.toggle('opacity-100', isActive);
+                    caption.classList.toggle('pointer-events-auto', isActive);
+                    caption.classList.toggle('opacity-0', !isActive);
+                    caption.classList.toggle('pointer-events-none', !isActive);
                 });
 
-                // Fade in next
-                gsap.to(slides[next], {
-                    duration: 1.5,
-                    opacity: 1,
-                    ease: 'power2.inOut'
+                dots.forEach((dot, idx) => {
+                    const isActive = idx === targetIndex;
+                    dot.classList.toggle('w-7', isActive);
+                    dot.classList.toggle('bg-white', isActive);
+                    dot.classList.toggle('w-2', !isActive);
+                    dot.classList.toggle('bg-white/50', !isActive);
                 });
+            };
 
+            const goToSlide = (targetIndex) => {
+                const next = ((targetIndex % totalSlides) + totalSlides) % totalSlides;
+                if (next === currentSlide) return;
+
+                const transitionPair = (slides) => {
+                    if (!slides[currentSlide] || !slides[next]) return;
+                    gsap.to(slides[currentSlide], {
+                        duration: 1.2,
+                        opacity: 0,
+                        ease: 'power2.inOut'
+                    });
+                    gsap.to(slides[next], {
+                        duration: 1.2,
+                        opacity: 1,
+                        ease: 'power2.inOut'
+                    });
+                };
+
+                transitionPair(desktopSlides);
+                transitionPair(mobileSlides);
+                syncCaptionsAndDots(next);
                 currentSlide = next;
             };
 
-            // Start the loop
-            setInterval(nextSlide, slideDuration * 1000);
+            if (totalSlides > 1) {
+                const startAutoRotate = () => {
+                    if (autoTimer) clearInterval(autoTimer);
+                    autoTimer = setInterval(() => goToSlide(currentSlide + 1), slideDurationMs);
+                };
 
-            // Initial zoom effect for the first slide
-            gsap.fromTo(slides[0],
-                { scale: 1.1 },
-                { scale: 1, duration: 10, ease: 'none', repeat: -1, yoyo: true } // Subtle continuous zoom
-            );
+                const stopAutoRotate = () => {
+                    if (autoTimer) {
+                        clearInterval(autoTimer);
+                        autoTimer = null;
+                    }
+                };
+
+                startAutoRotate();
+
+                heroCarousel.addEventListener('mouseenter', stopAutoRotate);
+                heroCarousel.addEventListener('mouseleave', startAutoRotate);
+
+                if (prevBtn) {
+                    prevBtn.addEventListener('click', () => {
+                        goToSlide(currentSlide - 1);
+                        startAutoRotate();
+                    });
+                }
+
+                if (nextBtn) {
+                    nextBtn.addEventListener('click', () => {
+                        goToSlide(currentSlide + 1);
+                        startAutoRotate();
+                    });
+                }
+
+                dots.forEach((dot) => {
+                    dot.addEventListener('click', () => {
+                        const idx = parseInt(dot.getAttribute('data-hero-dot') || '0', 10);
+                        goToSlide(idx);
+                        startAutoRotate();
+                    });
+                });
+            }
         }
-    };
+    }
 
-    // Initialize both carousels independently
-    setupCarousel('.hero-slide-desktop');
-    setupCarousel('.hero-slide-mobile');
+    // Prevent ghost dragging on catalog slider images
+    document.querySelectorAll('.slider-scroll img').forEach((img) => {
+        img.addEventListener('dragstart', (e) => e.preventDefault());
+    });
 
     // Navbar - Already has solid background, no scroll effects needed
     // This ensures navbar is always visible and not transparent

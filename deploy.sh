@@ -34,4 +34,4 @@ echo "=== Optimize ==="
 php artisan optimize:clear
 echo ""
 
-echo "✅ Deployment complete!"
+echo "Deployment complete!"

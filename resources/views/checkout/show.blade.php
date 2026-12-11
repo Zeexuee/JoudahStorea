@@ -152,13 +152,16 @@
                                 <label for="shipping_province" class="block text-sm font-medium text-gray-700 mb-2">
                                     Provinsi
                                 </label>
+                                @php
+                                    $selectedProvince = mb_strtolower(trim((string) old('shipping_province', $userProfile['province'])));
+                                @endphp
                                 <select id="shipping_province" name="shipping_province"
-                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent bg-white"
                                     required>
                                     <option value="">Pilih Provinsi</option>
                                     @forelse($provinces as $id => $name)
                                         <option value="{{ $name }}" data-id="{{ $id }}"
-                                            {{ old('shipping_province', $userProfile['province']) === $name ? 'selected' : '' }}>
+                                            {{ $selectedProvince === mb_strtolower(trim((string) $name)) ? 'selected' : '' }}>
                                             {{ $name }}
                                         </option>
                                     @empty
@@ -176,9 +179,9 @@
                                     Kota / Kabupaten
                                 </label>
                                 <select id="shipping_city" name="shipping_city"
-                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent bg-white disabled:bg-gray-100 disabled:cursor-not-allowed"
                                     required disabled>
-                                    <option value="">Pilih Kota</option>
+                                    <option value="">Pilih Provinsi terlebih dahulu</option>
                                 </select>
                                 @error('shipping_city')
                                     <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
@@ -313,6 +316,8 @@
     </div>
 </div>
 
+<x-footer />
+
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const provinceSelect = document.getElementById('shipping_province');
@@ -331,84 +336,86 @@ document.addEventListener('DOMContentLoaded', function() {
     console.log('City select element:', citySelect);
     console.log('City select disabled status:', citySelect.disabled);
 
-    // Handle province change
-    provinceSelect.addEventListener('change', async function() {
-        console.log('=== Province Changed ===');
-        console.log('Selected option:', this.options[this.selectedIndex]);
-        console.log('Selected value:', this.value);
-        console.log('Dataset.id:', this.options[this.selectedIndex].dataset.id);
-        
-        const provinceId = this.options[this.selectedIndex].dataset.id;
-        const provinceName = this.value;
-        
-        console.log('Province ID to send:', provinceId);
-        console.log('Province Name:', provinceName);
-        
+    const preselectedCity = @json((string) old('shipping_city', $userProfile['city']));
+
+    async function loadCitiesForSelectedProvince(initialCityName = '') {
+        const selectedOption = provinceSelect.options[provinceSelect.selectedIndex];
+        const provinceId = selectedOption?.dataset?.id || '';
+        const provinceName = provinceSelect.value;
+
         if (!provinceId || !provinceName) {
-            console.log('No province selected, clearing city select');
-            citySelect.innerHTML = '<option value="">Pilih Kota</option>';
+            citySelect.innerHTML = '<option value="">Pilih Provinsi terlebih dahulu</option>';
             citySelect.disabled = true;
-            shippingMethods.innerHTML = '<p class="text-gray-600">Pilih kota untuk melihat opsi pengiriman</p>';
+            shippingMethods.innerHTML = '<p class="text-gray-600">Pilih provinsi dan kota terlebih dahulu untuk melihat opsi pengiriman</p>';
+            document.getElementById('province_id').value = '';
+            document.getElementById('city_id').value = '';
+            document.getElementById('shipping_cost').value = '0';
+            document.getElementById('estimated_days').value = '';
             submitBtn.disabled = true;
+            updateTotal();
             return;
         }
 
-        // Show loading
+        document.getElementById('province_id').value = provinceId;
         citySelect.innerHTML = '<option value="">Memuat kota...</option>';
         citySelect.disabled = true;
 
         try {
-            const url = '{{ route("checkout.getCities") }}?province_id=' + provinceId;
-            console.log('Fetching cities from:', url);
-            
-            const response = await fetch(url);
-            console.log('Response status:', response.status);
-            
+            const url = '{{ route("checkout.getCities") }}?province_id=' + encodeURIComponent(provinceId);
+            const response = await fetch(url, { headers: { 'Accept': 'application/json' } });
             const data = await response.json();
-            console.log('Cities response:', data);
 
-            if (data.success && data.cities) {
-                console.log('Success! Loading cities...');
-                console.log('Total cities:', Object.keys(data.cities).length);
-                
+            if (data.success && data.cities && Object.keys(data.cities).length > 0) {
                 citySelect.innerHTML = '<option value="">Pilih Kota</option>';
-                
+                const targetCityLower = String(initialCityName || '').trim().toLowerCase();
+                let matchedCityValue = '';
+
                 Object.entries(data.cities).forEach(([id, name]) => {
                     const option = document.createElement('option');
                     option.value = name;
                     option.dataset.id = id;
                     option.textContent = name;
+                    if (targetCityLower && String(name).trim().toLowerCase() === targetCityLower) {
+                        matchedCityValue = name;
+                    }
                     citySelect.appendChild(option);
                 });
-                
+
                 citySelect.disabled = false;
-                console.log('City dropdown enabled with', citySelect.options.length, 'options');
+
+                if (matchedCityValue) {
+                    citySelect.value = matchedCityValue;
+                    citySelect.dispatchEvent(new Event('change'));
+                }
             } else {
-                console.error('Error in response:', data);
-                citySelect.innerHTML = '<option value="">Gagal memuat kota</option>';
+                citySelect.innerHTML = '<option value="">Kota tidak tersedia</option>';
                 citySelect.disabled = true;
-                alert('Gagal memuat data kota. Silakan coba lagi.');
             }
         } catch (error) {
             console.error('Error loading cities:', error);
             citySelect.innerHTML = '<option value="">Gagal memuat kota</option>';
             citySelect.disabled = true;
-            alert('Gagal memuat data kota: ' + error.message);
         }
+    }
+
+    // Handle province change
+    provinceSelect.addEventListener('change', function() {
+        loadCitiesForSelectedProvince('');
     });
 
     // Handle city change
     citySelect.addEventListener('change', async function() {
-        console.log('City changed');
-        const provinceId = provinceSelect.options[provinceSelect.selectedIndex].dataset.id;
-        const cityId = this.options[this.selectedIndex].dataset.id;
-
-        console.log('Province ID:', provinceId, 'City ID:', cityId);
+        const selectedProvinceOption = provinceSelect.options[provinceSelect.selectedIndex];
+        const selectedCityOption = this.options[this.selectedIndex];
+        const provinceId = selectedProvinceOption?.dataset?.id || '';
+        const cityId = selectedCityOption?.dataset?.id || '';
 
         if (!provinceId || !cityId) {
             shippingMethods.innerHTML = '<p class="text-gray-600">Pilih kota untuk melihat opsi pengiriman</p>';
+            document.getElementById('city_id').value = '';
             document.getElementById('shipping_cost').value = '0';
             document.getElementById('estimated_days').value = '';
+            submitBtn.disabled = true;
             updateTotal();
             return;
         }
@@ -580,6 +587,10 @@ document.addEventListener('DOMContentLoaded', function() {
     // Initialize display with payment gateway fee
     togglePaymentOptionSelections();
     updateTotal();
+
+    if (provinceSelect.value) {
+        loadCitiesForSelectedProvince(preselectedCity);
+    }
 });
 </script>
 @endsection

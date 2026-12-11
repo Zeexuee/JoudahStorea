@@ -137,6 +137,8 @@
     </div>
 </div>
 
+<x-footer />
+
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const snapToken = '{{ $snapToken }}';

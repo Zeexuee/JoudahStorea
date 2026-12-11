@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Product extends Model
 {
@@ -42,6 +43,25 @@ class Product extends Model
             return $this->images[0];
         }
         return null;
+    }
+
+    public function getMainImageUrlAttribute(): ?string
+    {
+        $imagePath = $this->main_image;
+
+        if (!$imagePath) {
+            return null;
+        }
+
+        if (Str::startsWith($imagePath, ['http://', 'https://'])) {
+            return $imagePath;
+        }
+
+        if (Str::startsWith($imagePath, 'images/')) {
+            return asset($imagePath);
+        }
+
+        return asset('storage/' . ltrim($imagePath, '/'));
     }
 
     public function getPriceAfterDiscountAttribute()

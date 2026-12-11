@@ -27,23 +27,34 @@ class RajaongkirService
     public function getProvinces()
     {
         $key = 'rajaongkir.provinces';
+        $cached = Cache::get($key);
+        if (is_array($cached) && !empty($cached)) {
+            return $cached;
+        }
 
-        return Cache::remember($key, 3600, function () {
-            // Try to fetch from API first
+        $provinces = [];
+
+        if (!empty($this->apiKey)) {
             try {
-                $response = Http::withHeaders([
+                $response = Http::timeout(4)->withHeaders([
                     'key' => $this->apiKey,
                 ])->get($this->baseUrl . '/province');
 
                 if ($response->successful()) {
-                    return collect($response->json('results'))->pluck('province_name', 'province_id')->toArray();
+                    $results = $response->json('results') ?? $response->json('rajaongkir.results');
+                    $provinces = collect(is_array($results) ? $results : [])
+                        ->pluck('province_name', 'province_id')
+                        ->filter()
+                        ->toArray();
                 }
             } catch (\Exception $e) {
                 // Fall through to mock data
             }
+        }
 
-            // Return mock Indonesian provinces for testing
-            return [
+        if (empty($provinces)) {
+            // Return mock Indonesian provinces for testing / fallback
+            $provinces = [
                 '11' => 'Aceh',
                 '12' => 'Sumatera Utara',
                 '13' => 'Sumatera Barat',
@@ -78,7 +89,11 @@ class RajaongkirService
                 '91' => 'Papua',
                 '92' => 'Papua Barat',
             ];
-        });
+        }
+
+        Cache::put($key, $provinces, 3600);
+
+        return $provinces;
     }
 
     /**
@@ -89,23 +104,34 @@ class RajaongkirService
     public function getCitiesByProvince($provinceId)
     {
         $key = "rajaongkir.cities.{$provinceId}";
+        $cached = Cache::get($key);
+        if (is_array($cached) && !empty($cached)) {
+            return $cached;
+        }
 
-        return Cache::remember($key, 3600, function () use ($provinceId) {
-            // Try to fetch from API first
+        $cities = [];
+
+        if (!empty($this->apiKey)) {
             try {
-                $response = Http::withHeaders([
+                $response = Http::timeout(4)->withHeaders([
                     'key' => $this->apiKey,
                 ])->get($this->baseUrl . '/city', [
                     'province' => $provinceId
                 ]);
 
                 if ($response->successful()) {
-                    return collect($response->json('results'))->pluck('city_name', 'city_id')->toArray();
+                    $results = $response->json('results') ?? $response->json('rajaongkir.results');
+                    $cities = collect(is_array($results) ? $results : [])
+                        ->pluck('city_name', 'city_id')
+                        ->filter()
+                        ->toArray();
                 }
             } catch (\Exception $e) {
                 // Fall through to mock data
             }
+        }
 
+        if (empty($cities)) {
             // Return mock cities data for testing - Complete Indonesia cities
             $mockCities = [
                 '11' => [ // Aceh
@@ -353,12 +379,16 @@ class RajaongkirService
                 ],
             ];
 
-            return $mockCities[$provinceId] ?? [
+            $cities = $mockCities[$provinceId] ?? [
                 'C' . $provinceId . '01' => 'Kota Pusat',
                 'C' . $provinceId . '02' => 'Kabupaten 1',
                 'C' . $provinceId . '03' => 'Kabupaten 2',
             ];
-        });
+        }
+
+        Cache::put($key, $cities, 3600);
+
+        return $cities;
     }
 
     /**
@@ -375,22 +405,26 @@ class RajaongkirService
         return Cache::remember($cacheKey, config('rajaongkir.cache_duration') * 60, function () use ($destinationCityId, $weight, $couriers) {
             $weightKg = ceil($weight / 1000); // Convert grams to kg
 
-            // Try API first
-            try {
-                $response = Http::withHeaders([
-                    'key' => $this->apiKey,
-                ])->post($this->baseUrl . '/cost', [
-                    'origin' => $this->originCityId,
-                    'destination' => $destinationCityId,
-                    'weight' => $weightKg,
-                    'courier' => implode(':', $couriers)
-                ]);
+            if (!empty($this->apiKey)) {
+                try {
+                    $response = Http::timeout(5)->withHeaders([
+                        'key' => $this->apiKey,
+                    ])->post($this->baseUrl . '/cost', [
+                        'origin' => $this->originCityId,
+                        'destination' => $destinationCityId,
+                        'weight' => $weightKg,
+                        'courier' => implode(':', $couriers)
+                    ]);
 
-                if ($response->successful()) {
-                    return $this->formatCosts($response->json('results.0.costs'));
+                    if ($response->successful()) {
+                        $costs = $response->json('results.0.costs') ?? $response->json('rajaongkir.results.0.costs');
+                        if (is_array($costs) && !empty($costs)) {
+                            return $this->formatCosts($costs);
+                        }
+                    }
+                } catch (\Exception $e) {
+                    // Fall through to mock data
                 }
-            } catch (\Exception $e) {
-                // Fall through to mock data
             }
 
             // Return mock shipping costs for testing
